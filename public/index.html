@@ -10,7 +10,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:1}.fl{position:fixed;t
 .stage.on{opacity:1;pointer-events:auto}.notr .stage{transition:none}
 h1{font-size:clamp(2rem,8vw,3.6rem);margin:.3em 0;text-shadow:0 0 18px var(--glow)}p{font-size:clamp(1.1rem,4vw,1.5rem)}
 .y{font-size:clamp(4rem,24vw,9rem);color:var(--btn);text-shadow:0 0 30px var(--glow),0 0 60px var(--glow);animation:pulse 2s infinite}@keyframes pulse{50%{transform:scale(1.07)}}
-.off{padding:30vh 20px}#bg{position:fixed;inset:-24px;z-index:-1;pointer-events:none}
+.off{padding:30vh 20px}#bg{position:fixed;inset:-24px;z-index:0;pointer-events:none}
 button{font:inherit;font-size:var(--bs,1.3rem);padding:.6em 1.4em;margin:8px;border:var(--bb,0);border-radius:var(--br,var(--r));background:var(--bbg,var(--btn));color:var(--bt,#fff);box-shadow:var(--bsh,0 6px 22px var(--glow));backdrop-filter:var(--bf,none);cursor:pointer;transition:transform .25s,box-shadow .25s}
 button:disabled{opacity:.5;cursor:not-allowed}
 .bv-heart{--bsh:0 0 14px var(--glow),0 0 34px var(--btn)}.bv-heart button:not(#snd):before{content:"❤ "}
