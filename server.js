@@ -1,0 +1,43 @@
+const express=require('express'),session=require('express-session'),rl=require('express-rate-limit'),multer=require('multer'),QR=require('qrcode'),bcrypt=require('bcryptjs'),crypto=require('crypto'),fs=require('fs'),path=require('path');
+const D=require('./db'),{db}=D;const app=express();const prod=process.env.NODE_ENV==='production';
+if(prod&&!process.env.SESSION_SECRET){console.error('SESSION_SECRET required');process.exit(1)}
+app.disable('x-powered-by');
+const TP=(process.env.TRUST_PROXY||'').trim();
+if(TP==='true'||TP==='*'){console.error('TRUST_PROXY must be a hop count (e.g. 1), "loopback", or a CIDR list - never "true"/"*" (spoofable client IPs).');process.exit(1)}
+app.set('trust proxy',TP===''?false:/^\d+$/.test(TP)?+TP:TP);
+if(prod&&TP==='')console.warn('WARNING: NODE_ENV=production but TRUST_PROXY is unset. Behind an HTTPS proxy (Render/Railway/Fly/nginx) set TRUST_PROXY=1, otherwise secure session cookies will not be issued and login will fail.');app.use(express.json({limit:'2mb'}));
+app.use((q,r,n)=>{r.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Cross-Origin-Opener-Policy':'same-origin'});if(prod)r.set('Strict-Transport-Security','max-age=31536000');n()});
+const pages={},loadPage=n=>pages[n]=fs.readFileSync(path.join(__dirname,'public',n),'utf8');['index.html','admin.html'].forEach(loadPage);
+const page=n=>(q,r)=>{if(!prod)loadPage(n);const nc=crypto.randomBytes(16).toString('base64');
+ r.set({'Content-Security-Policy':["default-src 'none'","script-src 'nonce-"+nc+"'","style-src 'nonce-"+nc+"' https://fonts.googleapis.com","font-src https://fonts.gstatic.com","img-src 'self' data:","media-src 'self'","connect-src 'self'","frame-src 'self'","frame-ancestors 'self'","base-uri 'none'","form-action 'self'","object-src 'none'"].join('; '),'Cache-Control':'no-store'});
+ r.type('html').send(pages[n].replace(/<(script|style)>/g,'<$1 nonce="'+nc+'">'))};
+app.get(['/','/index.html'],page('index.html'));app.get(['/admin','/admin/','/admin.html'],page('admin.html'));
+app.use(session({name:'sid',secret:process.env.SESSION_SECRET||'dev-only-secret',resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'strict',secure:prod,maxAge:864e5}}));
+app.use('/uploads',express.static(path.join(D.DATA,'uploads'),{index:false}));
+const auth=(q,r,n)=>{if(!q.session.admin)return r.status(401).json({error:'Unauthorized'});
+ if(q.method!=='GET'&&q.get('x-csrf')!==q.session.csrf)return r.status(403).json({error:'Bad CSRF token'});n()};
+const fill=(s,c)=>typeof s==='string'?s.replaceAll('{name}',c.recipient).replaceAll('{sender}',c.sender):s;
+app.get('/api/public',(q,r)=>{const c=D.get();if(!c.enabled&&!q.session.admin)return r.json({enabled:false});r.json({...c,enabled:true,images:c.images})});
+app.post('/api/login',rl({windowMs:9e5,max:8,message:{error:'Too many attempts, try later'}}),(q,r)=>{
+ const a=db.prepare('SELECT * FROM admins WHERE username=?').get(String(q.body.username||''));
+ if(!a||!bcrypt.compareSync(String(q.body.password||''),a.hash))return r.status(401).json({error:'Invalid credentials'});
+ q.session.regenerate(()=>{q.session.admin=a.id;q.session.csrf=crypto.randomBytes(24).toString('hex');r.json({ok:true})})});
+app.post('/api/logout',(q,r)=>q.session.destroy(()=>r.json({ok:true})));
+app.get('/api/me',(q,r)=>q.session.admin?r.json({csrf:q.session.csrf}):r.status(401).json({error:'Unauthorized'}));
+app.get('/api/admin/settings',auth,(q,r)=>r.json({settings:D.get(),updated:D.updated(),presets:D.T,origin:`${q.protocol}://${q.get('host')}`}));
+app.put('/api/admin/settings',auth,(q,r)=>{const s=q.body;if(!s||typeof s!=='object'||!s.recipient||!Array.isArray(s.messages))return r.status(400).json({error:'Invalid settings'});
+ D.save({...D.defaults(),...s});r.json({ok:true,updated:D.updated()})});
+app.post('/api/admin/reset',auth,(q,r)=>{D.save(D.defaults());r.json({ok:true})});
+const sig=(b,k)=>k==='image'?(b[0]==0xFF&&b[1]==0xD8)||(b.slice(1,4).toString()==='PNG')||(b.slice(0,4).toString()==='RIFF'&&b.slice(8,12).toString()==='WEBP'):(b.slice(0,3).toString()==='ID3'||(b[0]==0xFF&&(b[1]&0xE0)==0xE0));
+const up=multer({storage:multer.memoryStorage(),limits:{fileSize:15e6}});
+app.post('/api/admin/upload',auth,up.single('file'),(q,r)=>{const k=q.query.kind==='audio'?'audio':'image';const f=q.file;
+ const ok={image:['image/jpeg','image/png','image/webp'],audio:['audio/mpeg','audio/mp3']}[k];
+ if(!f||!ok.includes(f.mimetype)||!sig(f.buffer,k))return r.status(400).json({error:'Invalid file (JPG/PNG/WebP or MP3 only)'});
+ const ext=f.mimetype.includes('png')?'.png':f.mimetype.includes('webp')?'.webp':k==='audio'?'.mp3':'.jpg';const name=crypto.randomUUID()+ext;
+ fs.writeFileSync(path.join(D.DATA,'uploads',name),f.buffer);db.prepare('INSERT INTO uploads(file,kind,created) VALUES(?,?,?)').run(name,k,new Date().toISOString());r.json({url:'/uploads/'+name})});
+app.delete('/api/admin/upload/:f',auth,(q,r)=>{const f=path.basename(q.params.f);try{fs.unlinkSync(path.join(D.DATA,'uploads',f))}catch{}db.prepare('DELETE FROM uploads WHERE file=?').run(f);r.json({ok:true})});
+app.get('/api/admin/qr',auth,async(q,r)=>{const u=String(q.query.url||'');if(!/^https?:\/\/[^\s]+$/.test(u))return r.status(400).json({error:'Enter a real http(s) URL first'});
+ if(q.query.format==='svg'){r.type('svg').send(await QR.toString(u,{type:'svg',margin:2}))}else r.type('png').send(await QR.toBuffer(u,{width:600,margin:2}))});
+app.use(express.static(path.join(__dirname,'public'),{index:false}));
+app.use((err,q,r,n)=>{const s=err.code==='LIMIT_FILE_SIZE'?413:(err.status||err.statusCode||500);r.status(s>=400&&s<600?s:500).json({error:s===413?'File too large (max 15MB)':s<500?'Bad request':'Server error'})});
+app.listen(process.env.PORT||3000,()=>console.log('Listening on',process.env.PORT||3000));
