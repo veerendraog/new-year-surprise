@@ -76,7 +76,13 @@ body::before {
 <div class="stage" id="s1"><div class="env" id="env"><div class="ltr"></div><div class="flap"></div></div><h1 id="t1"></h1><p id="t1b"></p><div id="cd"></div><button id="open"></button></div>
 <div class="stage" id="s3"><div class="y" id="yr">2027</div><h1 id="t3"></h1></div>
 <div class="stage" id="s4"><div class="msg" id="msgs"></div><div class="gal" id="gal"></div><button id="next">❤️</button></div>
-<div class="stage" id="s5"><h1 id="t5"></h1><div class="gal" id="gal2"></div><div><button id="replay"></button><button id="share"></button></div></div>
+<div class="stage" id="s5"><h1 id="t5"></h1><div class="gal" id="gal2"></div><div id="videoSurprise" style="display:none;margin:25px auto;max-width:500px">
+  <h2 id="videoTitle"></h2>
+  <video id="personalVideo" controls playsinline
+    style="width:100%;border-radius:18px;box-shadow:0 0 25px #ff75bd">
+  </video>
+</div>
+  <div><button id="replay"></button><button id="share"></button></div></div>
 <script>
 const $=i=>document.getElementById(i);let C,A,au,cur=0;const q=new URLSearchParams(location.search);
 const f=s=>s.replaceAll('{name}',C.recipient).replaceAll('{sender}',C.sender);
@@ -101,7 +107,16 @@ function apply(){A=C.anim;A.speed=+A.speed||1;A.density=+A.density||1;const T=C.
  document.body.classList.toggle('notr',!A.transitions);document.title=C.title;document.querySelector('meta[name=description]').content=C.description;if(C.favicon)$('fav').href=C.favicon;
  $('t1').textContent=f(C.texts.welcomeTitle);$('t1b').textContent=f(C.texts.welcomeSub);$('open').textContent=C.texts.openBtn;$('t3').textContent=f(C.texts.revealTitle);$('t5').textContent=f(C.texts.finalText);$('replay').textContent=C.texts.replayBtn;$('share').textContent=C.texts.shareBtn;
  $('msgs').innerHTML='';C.messages.forEach(m=>{const d=document.createElement('div');d.textContent=f(m.text);d.style.textAlign=m.align||'left';d.style.marginBottom='1em';$('msgs').append(d)});gal($('gal'));gal($('gal2'));
- if(C.music.enabled&&C.music.url){if(!au||au.dataset.u!==C.music.url){if(au)au.pause();au=new Audio(C.music.url);au.dataset.u=C.music.url;au.loop=true}au.volume=C.music.volume;$('snd').style.display='block';$('snd').onclick=()=>au.paused?au.play():au.pause()}else $('snd').style.display='none';look();floaters()}
+ if(C.music.enabled&&C.music.url){if(!au||au.dataset.u!==C.music.url){if(au)au.pause();au=new Audio(C.music.url);au.dataset.u=C.music.url;au.loop=true}au.volume=C.music.volume;$('snd').style.display='block';$('snd').onclick=()=>au.paused?au.play():au.pause()}else $('snd').style.display='none';const v=C.video||{};
+if(v.enabled&&v.url){
+  $('videoTitle').textContent=v.title||'A special video message ❤️';
+  $('personalVideo').src=v.url;
+  $('videoSurprise').style.display='block';
+}else{
+  $('personalVideo').removeAttribute('src');
+  $('videoSurprise').style.display='none';
+}
+look();floaters()}
 async function init(){const r=await fetch('/api/public');C=await r.json();if(!C.enabled){document.body.innerHTML='<h1 class="off">This surprise isn’t available right now.</h1>';return}
  apply();
  const cd=C.countdown;if(cd&&cd.enabled&&cd.date){const t=new Date(cd.date).getTime();const tick=()=>{const l=t-Date.now();$('cd').textContent=l>0?`⏳ ${Math.floor(l/864e5)}d ${Math.floor(l%864e5/36e5)}h ${Math.floor(l%36e5/6e4)}m ${Math.floor(l%6e4/1e3)}s`:(cd.doneText||'🎆 It’s time! 🎆')};tick();setInterval(tick,1000);if(t>Date.now()&&!q.get('preview'))$('open').disabled=true}
