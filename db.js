@@ -14,7 +14,16 @@ texts:{welcomeTitle:'Hey {name}! ❤️',welcomeSub:'Someone special has a littl
 messages:[{text:"Dear {name}, ❤️\n\nHappy New Year 2027!\n\nAs we step into this new year, I just want to wish you endless happiness, beautiful memories and countless reasons to smile.\n\nI hope this year brings you closer to all your dreams. No matter how busy life gets, never forget how special you are.\n\nThank you for being a beautiful part of my life. I hope we create many more unforgettable memories together.\n\nKeep smiling, stay happy and always be yourself.\n\nWishing you a magical 2027! ❤️\n\nWith lots of wishes,\n— {sender}",align:'left'}],
 theme:{preset:'romantic',...T.romantic,font:'Dancing Script, cursive',radius:18,glow:T.romantic.glow},
 anim:{hearts:true,petals:true,fireworks:true,confetti:true,sparkles:true,envelope:true,reveal:true,particles:true,transitions:true,speed:1,density:1},
-music:{enabled:false,url:'',title:'',volume:0.6},images:[],bg:{url:'',opacity:1,blur:0,brightness:1,position:'center',size:'cover'},btn:{variant:'romantic',color:'',textColor:'',size:1.3,radius:18,shadow:true,hover:'lift'}});
+music:{enabled:false,url:'',title:'',volume:0.6},images:[],bg:{url:'',opacity:1,blur:0,brightness:1,position:'center',size:'cover'},
+btn:{variant:'romantic',color:'',textColor:'',size:1.3,radius:18,shadow:true,hover:'lift'},
+gallery:[],
+video:{enabled:false,url:'',title:'A special video message'},
+countdown:{enabled:false,date:'',doneText:'🎆 Happy New Year! 🎆'},
+secretReveal:{enabled:false,password:'',message:'You are truly special ❤️'},
+effects:{galaxy:true,floatingStars:true,customCursor:true,interactive:true},
+photoReveal:{enabled:false,image:'',title:'A special memory ❤️'}
+});
+
 const get=()=>{const r=db.prepare('SELECT json FROM settings WHERE id=1').get();return r?{...defaults(),...JSON.parse(r.json)}:defaults()};
 const save=s=>db.prepare("INSERT INTO settings(id,json,updated) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json,updated=excluded.updated").run(JSON.stringify(s),new Date().toISOString());
 const updated=()=>(db.prepare('SELECT updated FROM settings WHERE id=1').get()||{}).updated||null;
