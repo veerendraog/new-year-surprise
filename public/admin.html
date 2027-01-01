@@ -23,7 +23,43 @@ input,textarea,select{width:100%;padding:7px;border:1px solid #ddd;border-radius
 <label>Hover animation</label><select data-k="btn.hover"><option value="lift">Lift</option><option value="pulse">Pulse</option><option value="glow">Glow</option><option value="none">None</option></select></section>
 <section><h2>Music</h2><label><input type="checkbox" data-k="music.enabled"> Enable background music</label><label>Title</label><input data-k="music.title"><label>Volume</label><input type="range" min="0" max="1" step=".05" data-k="music.volume"><input type="file" accept="audio/mpeg" data-change="upl" data-a="audio"><div id="mu"></div></section>
 <section><h2>Photos</h2><input type="file" accept="image/jpeg,image/png,image/webp" data-change="upl" data-a="image"><div id="ph"></div></section>
-<section><h2>Countdown</h2><label><input type="checkbox" data-k="countdown.enabled"> Enable (locks Open button until then)</label><label>Date &amp; time</label><input type="datetime-local" data-k="countdown.date"><label>Completion text</label><input data-k="countdown.doneText"></section>
+<section><h2>Countdown</h2>
+<section>
+<h2>✨ Extra Surprise Features</h2>
+
+<label>Personal video message (direct MP4 URL)</label>
+<input data-k="video.url" placeholder="https://example.com/video.mp4">
+
+<label>Video title</label>
+<input data-k="video.title">
+
+<label><input type="checkbox" data-k="video.enabled"> Enable video message</label>
+
+<hr>
+<h3>🌌 Galaxy Effects</h3>
+<label><input type="checkbox" data-k="effects.galaxy"> Galaxy background</label>
+<label><input type="checkbox" data-k="effects.floatingStars"> Floating stars</label>
+<label><input type="checkbox" data-k="effects.customCursor"> Custom cursor</label>
+<label><input type="checkbox" data-k="effects.interactive"> Interactive effects</label>
+
+<hr>
+<h3>🔐 Secret Message</h3>
+<label><input type="checkbox" data-k="secretReveal.enabled"> Enable password reveal</label>
+<label>Password</label>
+<input data-k="secretReveal.password" type="text">
+<label>Secret message</label>
+<textarea data-k="secretReveal.message" rows="3"></textarea>
+
+<hr>
+<h3>📸 Photo Surprise</h3>
+<label><input type="checkbox" data-k="photoReveal.enabled"> Enable photo reveal</label>
+<label>Photo URL</label>
+<input data-k="photoReveal.image" placeholder="Photo URL">
+<label>Reveal title</label>
+<input data-k="photoReveal.title">
+</section>
+
+ <label><input type="checkbox" data-k="countdown.enabled"> Enable (locks Open button until then)</label><label>Date &amp; time</label><input type="datetime-local" data-k="countdown.date"><label>Completion text</label><input data-k="countdown.doneText"></section>
 <section><h2>Website settings &amp; QR</h2><label><input type="checkbox" data-k="enabled"> Website enabled</label><label>Title</label><input data-k="title"><label>Description</label><input data-k="description"><label>Public URL (real deployed URL)</label><input data-k="publicUrl" placeholder="https://..."><label>Favicon (upload image)</label><input type="file" accept="image/*" data-change="fav">
 <div id="qrb"></div></section>
 <section><h2>Galaxy portrait</h2><p>Choose a clear, front-facing photo (at least 600px wide). Then save and preview.</p><input type="file" accept="image/jpeg,image/png,image/webp" data-change="por"><p id="porS"></p></section>
