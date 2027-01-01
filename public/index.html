@@ -28,6 +28,34 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .msg{max-width:560px;max-height:62vh;overflow:auto;background:rgba(255,255,255,.55);backdrop-filter:blur(6px);border-radius:var(--r);padding:18px 22px;box-shadow:0 0 30px var(--glow);white-space:pre-wrap;font-size:clamp(1.05rem,3.8vw,1.35rem)}
 .gal{display:flex;gap:8px;overflow:auto;max-width:92vw;margin:8px}.gal figure{margin:0;flex:none}.gal img{display:block;border-radius:var(--r);height:var(--h,120px)}.gal figcaption{font-size:.9rem}
 #snd{position:fixed;top:10px;right:10px;z-index:5;padding:.3em .6em;font-size:1rem;display:none}#cd{font-size:1.2rem}
+/* Galaxy background */
+body {
+  background:
+    radial-gradient(circle at 20% 20%, #34205f 0, transparent 35%),
+    radial-gradient(circle at 80% 70%, #172c59 0, transparent 40%),
+    linear-gradient(135deg, #050014, #100526, #020817);
+  background-attachment: fixed;
+}
+
+/* Floating stars */
+body::before {
+  content: "✦  ·  ✧  ·  ✦  ·  ✧  ·  ✦";
+  position: fixed;
+  inset: 0;
+  color: white;
+  font-size: 24px;
+  letter-spacing: 35px;
+  line-height: 90px;
+  opacity: .45;
+  pointer-events: none;
+  z-index: 0;
+  animation: starFloat 12s linear infinite alternate;
+}
+
+@keyframes starFloat {
+  from { transform: translateY(0); opacity: .25; }
+  to { transform: translateY(-35px); opacity: .8; }
+}
 </style></head><body>
  .gal img {
   border-radius: 18px;
